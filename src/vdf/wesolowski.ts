@@ -4,12 +4,10 @@
 // a handful of group operations — NO loop of T squarings. This is the property a plain
 // time-lock puzzle lacks.
 //
-// HONESTY NOTE: the proof is tiny, but in this simple implementation GENERATING it is not.
-// prove() runs a second square-and-multiply exponentiation by ⌊2^T/ℓ⌋ — roughly another T
-// group operations on top of the evaluation — and it materializes 2^T as a T-bit BigInt
-// (bounded by MAX_STEPS in types.ts). Production Wesolowski provers stream the quotient and
-// generate π far more efficiently. Only VERIFICATION is cheap; the UI states the measured
-// prover cost rather than implying the proof falls out of the evaluation for free.
+// This prover materializes 2^T as a BigInt (bounded by MAX_STEPS in types.ts)
+// and performs a second exponentiation. Its mod-N count depends on the bit
+// pattern of ⌊2^T/ℓ⌋, including the zero-quotient case. The verifier's mod-N
+// work is bounded by the challenge width. Both counts exclude deriving ℓ.
 //
 // Identity:  given y = x^(2^T) mod N and prime challenge ℓ = H(N,x,y,T),
 //            π = x^⌊2^T/ℓ⌋ mod N  and  r = 2^T mod ℓ,
@@ -58,21 +56,13 @@ async function sha256(bytes: Uint8Array): Promise<Uint8Array> {
 /**
  * Width of the Fiat–Shamir challenge prime ℓ, in bits.
  *
- * 128 bits is a TEACHING size, and it buys about 2^64 soundness, not 2^128. "A Survey of
- * Two Verifiable Delay Functions Using Proof of Exponentiation" (2024), §3.2: when the
- * hash outputs a λ-bit challenge prime "there is a practical Õ(2^(λ/2)) time attack on
- * Wesolowski's non-interactive argument", and "taking λ = 128 results in an insecure
- * argument that can be defeated by a malicious prover with about 2^64 work"; "for 128-bit
- * security, the hash function must output a 256-bit prime ℓ". (The attack is a birthday
- * search: fix 2^(λ/2) primes in advance and re-hash until the challenge lands on one.)
- *
- * That is fine for a toy whose 512-bit modulus ships with its own factors, and it is not
- * a size to deploy. The sibling lab crypto-lab-vrf-gate hashes to ~256 bits. The page
- * prints the consequence beside the Wesolowski construction, derived from this constant.
+ * The survey by Boneh, Bünz and Fisch (§3.2) gives an attack-cost upper
+ * bound of roughly 2^(λ/2) under the construction's assumptions. The classroom
+ * fixture has public factors and carries no production security rating.
  */
 export const CHALLENGE_BITS = 128;
 
-/** log2 of the forging work the challenge width leaves a malicious prover: λ/2. */
+/** Log₂ of the survey's approximate attack-cost upper bound, λ/2. */
 export const SOUNDNESS_BITS = CHALLENGE_BITS / 2;
 
 /**
@@ -93,9 +83,7 @@ export async function hashToPrime(x: GroupElement, y: GroupElement, t: Steps): P
 }
 
 /**
- * Generate the short proof. This costs the prover a SECOND exponentiation of ~T group
- * operations (see the honesty note above) — acceptable here because the prover is the slow
- * party by design, but not "for free" and not how a production prover does it.
+ * Generate the short proof with a separate exponentiation by ⌊2^T/ℓ⌋.
  */
 export async function prove(x: GroupElement, y: GroupElement, t: Steps): Promise<Proof> {
   return (await proveWithCost(x, y, t)).proof;
@@ -113,7 +101,7 @@ export async function proveWithCost(x: GroupElement, y: GroupElement, t: Steps):
 
 /**
  * Verify a claimed (x, y, T, proof). Fail-closed: any tampering returns ok:false.
- * The verifier derives ℓ itself — it does not trust proof.l. Cost is ~constant in T.
+ * The verifier derives ℓ itself. The mod-N counter covers only the identity.
  */
 export async function verify(x: GroupElement, y: GroupElement, t: Steps, proof: Proof): Promise<VerifyResult> {
   const yReduced = ((y % N) + N) % N;

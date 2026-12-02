@@ -2,26 +2,23 @@
 
 ## What It Is
 
-This demo implements a **Verifiable Delay Function (VDF)**: a function whose evaluation
-requires a prescribed amount of *sequential* work that no amount of parallelism can shorten,
-yet whose result comes with a short proof anyone can check almost instantly. It is built from
-**repeated modular squaring** — computing `y = x^(2^T) mod N` in an RSA group of unknown
-order — paired with the **Wesolowski short proof** (a Fiat–Shamir prime challenge derived
-with WebCrypto SHA-256). The security model is a public-coin, no-secret one: there is no
-shared key, and verification needs nothing private — its hardness rests on the assumption
-that the factorization of `N` (and hence the group's order) is unknown. In this demo that
-assumption is deliberately *not* met: `P` and `Q` ship in the public page bundle so the
-trapdoor exhibit can use them, and the honest evaluator and verifier are honest by
-construction — their code never reads the factors — not because the factors are secret. The
-modulus here is a deliberately small 512-bit toy value so thousands of squarings run visibly
-in the browser; it is for teaching, not for protecting anything real. The Wesolowski proof is
-tiny but not free to make: this simple prover performs a second exponentiation of roughly
-another `T` group operations to generate `π` (the page measures and prints that cost), where
-production provers generate it far more efficiently. The challenge prime ℓ is 128 bits,
-which is also a teaching size: with a λ-bit challenge prime a malicious prover can forge the
-non-interactive proof with about 2^(λ/2) work, so 128 bits gives about 2^64 soundness and a
-deployment needs a prime of about 256 bits ("A Survey of Two Verifiable Delay Functions Using
-Proof of Exponentiation", 2024, §3.2). The page says so beside the construction.
+This demo pairs **repeated modular squaring** to compute `y = x^(2^T) mod N` with the
+**Wesolowski short proof**. Its ordinary evaluator takes T chained squarings. A deployment's
+sequentiality claim depends on the repeated-squaring assumption for its group and input
+distribution. This 512-bit classroom modulus has public factors. The ordinary evaluator and
+verifier ignore them, and the fixture has no production security rating.
+
+The page counts three kinds of mod-N work separately. The prover count measures raising
+`x` to the integer quotient ⌊2^T/ℓ⌋. The verifier count measures the proof identity. The
+challenge width bounds that identity's mod-N count, which can exceed evaluation at short
+delays and fall below it at longer delays. The counts exclude transcript hashing,
+probable-prime selection, modular arithmetic modulo ℓ and elapsed time.
+
+The sample uses a 128-bit probable-prime challenge. Under the stated protocol and group
+assumptions, [Boneh, Bünz and Fisch, §3.2](https://doi.org/10.62056/av7tudhdj) give an
+upper bound of roughly 2^64 on attack work at that width. This estimate belongs to the
+construction analyzed in the paper. For group setup and the proof, see
+[Wesolowski, §§3–4](https://doi.org/10.1007/s00145-020-09364-x).
 
 ## When to Use It
 
@@ -48,10 +45,9 @@ the exact squaring count advance — including a control that *simulates* splitt
 and `T` across four "workers" (real arithmetic, one thread, no Web Workers and no timing):
 chained, they still spend every one of the T squarings and reproduce `y` exactly; started
 together, their critical path is a quarter as deep and they land on a *different* number,
-which is why the shortcut is not one. The Verify panel then checks the short proof at a cost
-that does not grow with `T`, and prints that cost against the evaluation's — including at the
-low difficulties where the verifier's fixed cost is the *larger* of the two, which is exactly
-the point: the gap opens only once `T` outgrows it. Tamper buttons flip a bit of the output or
+which is why this particular parallel strategy fails. Verify checks the short proof and
+compares the counted identity operations with the evaluation count at the selected T.
+Tamper buttons flip a bit of the output or
 proof so you can see verification fail-closed. A clearly-labeled "reveal the trapdoor" section
 shows how knowing `N`'s secret factors turns the delay from linear in `T` into a constant —
 exactly what a VDF assumes no one can do. There is no encryption/decryption here; the

@@ -200,7 +200,7 @@ button {
    the panel it sits on. */
 button.secondary { background: transparent; color: var(--text); border-color: var(--border-strong); }
 button.danger { background: transparent; color: var(--alarm-text); border-color: var(--alarm); }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:is(:disabled, [aria-disabled='true']) { opacity: 0.5; cursor: not-allowed; }
 button:focus-visible, input:focus-visible, a:focus-visible, details:focus-visible summary {
   outline: 3px solid var(--accent);
   outline-offset: 2px;

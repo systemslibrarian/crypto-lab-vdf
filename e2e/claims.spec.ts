@@ -145,18 +145,18 @@ test('the proof caption states the measured prover cost, in both regimes', async
  * 256-bit prime. The page must say that, and the width it names is checked against the ℓ it
  * actually renders, measured here from the printed digits rather than read from the source.
  */
-test('the page states the soundness a challenge of the rendered width gives', async ({ page }) => {
+test('the page distinguishes challenge width from security of the fixture', async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto('.');
   await evaluateAt(page, 11);
   const bits = BigInt(await mono(page, 'l')).toString(2).length;
 
   const note = await page.locator('#challenge-size-note').innerText();
-  expect(note).toContain(`${bits}-bit prime`);
-  expect(note).toContain(`about 2^${bits / 2} soundness, not 2^${bits}`);
+  expect(note).toContain(`${bits}-bit probable-prime challenge`);
+  expect(note).toContain(`attack-cost upper bound of roughly 2^${bits / 2}`);
   expect(note).toContain(`about ${2 * bits} bits`);
   expect(note).toContain('A Survey of Two Verifiable Delay Functions Using Proof of Exponentiation');
-  expect(note).toMatch(/not a size to deploy/);
+  expect(note).toContain('public-factor classroom fixture has no security rating');
   // Nowhere may the page equate the challenge width with the security level.
   const body = await page.locator('body').innerText();
   expect(body).not.toMatch(new RegExp(`${bits}-bit (security|soundness)(?! the prime)`));
@@ -205,7 +205,11 @@ test('the cost tiles state the direction their own two numbers show, at every di
     const factor = Number(factorText.replace(/[^\d.]/gu, ''));
     const saysCheaper = /^cheaper/u.test(caption.trim());
     const saysDearer = /more expensive/u.test(caption);
-    expect(saysCheaper !== saysDearer, `caption picks exactly one direction: "${caption}"`).toBe(true);
+    if (evalOps === verifierOps) {
+      expect(caption).toBe('equal mod-N counts at this T');
+    } else {
+      expect(saysCheaper !== saysDearer, `caption picks exactly one direction: "${caption}"`).toBe(true);
+    }
 
     expect(
       saysCheaper,
@@ -219,11 +223,11 @@ test('the cost tiles state the direction their own two numbers show, at every di
       `printed ${factorText} vs computed ${trueFactor.toFixed(2)} at 2^${exponent}`
     ).toBeLessThan(0.06);
 
-    // The explanatory note must match the same direction.
     const note = (await page.locator('#cost-note').textContent()) ?? '';
-    expect(/larger than the delay itself/u.test(note), `note direction at 2^${exponent}`).toBe(!saysCheaper);
+    expect(note).toContain(`used ${verifierOps.toLocaleString()} mod-N operations`);
+    expect(note).toContain('excludes challenge derivation, the remainder calculation modulo ℓ, and wall-clock time');
 
-    seen.add(saysCheaper ? 'cheaper' : 'dearer');
+    if (evalOps !== verifierOps) seen.add(saysCheaper ? 'cheaper' : 'dearer');
     checked++;
   }
 
@@ -234,6 +238,17 @@ test('the cost tiles state the direction their own two numbers show, at every di
     [...seen].sort(),
     'both cost regimes must be reachable from the shipped slider'
   ).toEqual(['cheaper', 'dearer']);
+});
+
+test('keyboard focus stays on Evaluate through proof generation', async ({ page }) => {
+  await page.goto('.');
+  const evaluate = page.locator('#eval-btn');
+  await evaluate.focus();
+  await page.keyboard.press('Enter');
+  await expect(evaluate).toBeFocused();
+  await expect(page.locator('[data-mono="pi"]')).toHaveCount(1);
+  await expect(evaluate).toBeEnabled();
+  await expect(evaluate).toBeFocused();
 });
 
 test('tampering with y is rejected, names the cause, and recovers on reset', async ({ page }) => {

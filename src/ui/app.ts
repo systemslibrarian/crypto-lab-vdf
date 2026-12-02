@@ -96,19 +96,14 @@ const state: State = {
 };
 
 /**
- * The caption over ℓ and π. It used to read "Short proof (computed once by the evaluator)",
- * which let the run look like: do the T squarings, get a tiny proof for free, verify cheaply.
- * The middle step is not free: prove() runs a SECOND square-and-multiply exponentiation by
- * ⌊2^T/ℓ⌋ — roughly another T group operations. So the cost is measured and stated. At the
- * slider's low end the statement flips the other way: 2^T is smaller than the 128-bit ℓ, the
- * quotient is 0, π is the constant 1 and generating it costs nothing — also worth saying,
- * because it is the same "π = 1" regime the pre-check-rejection test drives.
+ * Report the observed mod-N cost of exponentiating by ⌊2^T/ℓ⌋. A zero quotient
+ * gives π = 1 without a mod-N multiplication. Challenge derivation is separate.
  */
 function proofCaption(proveOps: number): HTMLElement {
   return el('p', { class: 'counter', id: 'prove-cost', 'data-prove-ops': proveOps }, [
     proveOps > 0
-      ? `Short proof — generating it cost the evaluator a second exponentiation of ${proveOps.toLocaleString()} more mod-N operations. Only verification is cheap; this simple prover redoes ~T work:`
-      : 'Short proof — at this T the challenge ℓ exceeds 2^T, so ⌊2^T/ℓ⌋ = 0, π = 1, and generating it cost no group operations:',
+      ? `Generating π took ${proveOps.toLocaleString()} more mod-N operations to raise x to the quotient ⌊2^T/ℓ⌋. This count excludes challenge derivation.`
+      : 'Here ℓ exceeds 2^T, so ⌊2^T/ℓ⌋ = 0 and π = 1. Computing π cost no group operations. Challenge derivation is separate.',
   ]);
 }
 
@@ -136,14 +131,14 @@ function lede(): HTMLElement {
       el('h1', { class: 'cl-hero-title' }, ['VDF']),
       el('p', { class: 'cl-hero-sub' }, ['Verifiable Delay Function · Wesolowski proof']),
       el('p', { class: 'cl-hero-desc' }, [
-        'Evaluate a VDF by repeated modular squaring, watch the sequential work accrue, then verify the short Wesolowski proof almost instantly — and try to cheat with the trapdoor.',
+        'Evaluate a VDF by repeated modular squaring, verify the short Wesolowski proof, and compare the three operation counts.',
       ]),
       el('div', {}, [el('span', { class: 'toy-note' }, ['Toy modulus — for illustration, not security.'])]),
     ]),
     el('aside', { class: 'cl-hero-why', 'aria-label': 'Why it matters' }, [
       el('span', { class: 'cl-hero-why-label' }, ['WHY IT MATTERS']),
       el('p', { class: 'cl-hero-why-text' }, [
-        'VDFs give the internet a clock nobody can fast-forward: under the repeated-squaring assumption no number of parallel machines shortens the chain, though faster hardware still makes each individual step quicker. That makes them a building block of hard-to-bias randomness beacons, fair leader election, and front-running-resistant systems.',
+        'Under the repeated-squaring assumption, the chosen group and input distribution impose a sequential delay. Faster hardware can still execute each step more quickly. Public verification is a building block for systems such as randomness beacons.',
       ]),
     ]),
   ]);
@@ -174,13 +169,11 @@ function whatIsPanel(): HTMLElement {
         ' build the puzzle without doing the work. What it lacks is a proof: to check a claimed answer you must redo the T squarings yourself (or hold the trapdoor). The VDF keeps the delay and adds public, cheap verification.',
       ]),
       el('p', {}, [
-        'This demo uses repeated squaring in a group of unknown order: ',
+        'The classroom evaluator performs ',
         el('code', {}, ['y = x^(2^T) mod N']),
-        '. Each squaring depends on the one before, so computing y needs T steps in a row. The ',
+        '. Each of the T squarings in this algorithm uses the previous result. The ',
         strong('Wesolowski proof'),
-        ' then lets a verifier confirm y with only a handful of operations. One honesty note: a real VDF needs the order of the group to be unknown to ',
-        em('everyone'),
-        ', but this page ships the factors of its toy N in its own bundle so the trapdoor exhibit below can use them — the honest evaluator and verifier are honest by construction (their code never reads the factors), not because the factors are secret here.',
+        ' lets a verifier check y using a short proof. The toy modulus has public factors. The ordinary evaluator and verifier ignore them. A deployment needs suitable group parameters and a sequentiality assumption about evaluation without the trapdoor.',
       ]),
     ]),
   );
@@ -249,7 +242,7 @@ function evaluatePanel(): HTMLElement {
     // when Verify was pressed, so an input edit must retire that in-flight work too.
     state.revision++;
     if (!state.result && !state.proof && !wasRunning) return;
-    evalBtn.removeAttribute('disabled');
+    evalBtn.removeAttribute('aria-disabled');
     state.result = null;
     state.proof = null;
     state.proveOps = 0;
@@ -294,6 +287,7 @@ function evaluatePanel(): HTMLElement {
   tExp.addEventListener('input', retireResult);
 
   evalBtn.addEventListener('click', () => {
+    if (running) return;
     let inputBig: bigint;
     try {
       const raw = input.value.trim();
@@ -315,7 +309,7 @@ function evaluatePanel(): HTMLElement {
     running = true;
     // Re-running the evaluator retires any verification still hashing the previous transcript.
     state.revision++;
-    evalBtn.setAttribute('disabled', '');
+    evalBtn.setAttribute('aria-disabled', 'true');
     document.getElementById('verify-btn')?.setAttribute('disabled', '');
     output.replaceChildren();
     resetOps();
@@ -390,7 +384,7 @@ async function finalizeEval(
     monoBox('ℓ =', proof.l, false, 'l'),
     monoBox('π =', proof.pi, false, 'pi'),
   );
-  evalBtn.removeAttribute('disabled');
+  evalBtn.removeAttribute('aria-disabled');
   verifyEnable();
 }
 
@@ -464,11 +458,7 @@ function workersControl(): HTMLElement {
 
 // ── 3. Verify ────────────────────────────────────────────────────────────────
 function verifyPanel(): HTMLElement {
-  // NOT "it never re-runs the T squarings": at the slider's lowest settings 2^T is smaller
-  // than the 128-bit challenge ℓ, so r = 2^T mod ℓ is 2^T itself and the verifier's
-  // square-and-multiply does the whole exponentiation. What is true at every T is that the
-  // verifier's cost does not GROW with T — measured 208…398 operations across T = 16…16,384.
-  const p = panel('3', 'Verify — fast', 'The verifier re-derives the challenge ℓ from (N, x, y, T) and checks one identity, at a cost that does not grow with T. It trusts nothing it was handed.');
+  const p = panel('3', 'Verify the proof', 'The verifier derives ℓ from (N, x, y, T), computes a remainder modulo ℓ, and checks one identity modulo N. The challenge width bounds the mod-N work. The displayed count covers that identity alone.');
 
   const result = el('div', { id: 'verify-result', role: 'status', 'aria-live': 'polite' });
   const verifyBtn = el('button', { type: 'button', id: 'verify-btn', disabled: true }, ['Verify']);
@@ -542,9 +532,7 @@ function markStale(result: HTMLElement, message = 'Inputs changed — press Veri
 }
 
 /**
- * The verifier's cost is ~constant in T (≈370 mod-N operations, whatever T is); the
- * evaluator's is exactly T. So which one is cheaper DEPENDS ON T, and below T ≈ 400 the
- * verifier is the expensive one.
+ * The comparison uses the actual mod-N counts for the evaluated transcript.
  *
  * This tile used to print `Math.max(1, Math.round(evalOps / verifierOps))` under the caption
  * "cheaper to verify than to compute". At the slider's five lowest positions (T = 16…256,
@@ -553,17 +541,18 @@ function markStale(result: HTMLElement, message = 'Inputs changed — press Veri
  * run never produced, under a caption the run contradicts, right beside the two op counts
  * that disprove it. The ratio is now signed: it names its own direction.
  */
-function costRatio(evalOps: number, verifierOps: number): { cheaper: boolean; text: string; cap: string } {
+function costRatio(evalOps: number, verifierOps: number): { text: string; cap: string } {
   const cheaper = verifierOps < evalOps;
   const factor = cheaper
     ? evalOps / Math.max(1, verifierOps)
     : verifierOps / Math.max(1, evalOps);
   return {
-    cheaper,
     text: `≈ ${factor >= 10 ? Math.round(factor).toLocaleString() : factor.toFixed(1)}×`,
-    cap: cheaper
-      ? 'cheaper to verify than to compute'
-      : 'more expensive to verify than to compute at this T',
+    cap: verifierOps === evalOps
+      ? 'equal mod-N counts at this T'
+      : cheaper
+        ? 'cheaper to verify than to compute'
+        : 'more expensive to verify than to compute at this T',
   };
 }
 
@@ -580,9 +569,9 @@ function renderVerify(host: HTMLElement, ok: boolean, reason: string, t: number,
   const reasonText = ok
     ? 'The identity π^ℓ · x^r ≡ y holds. Output accepted.'
     : reason === 'out-of-range'
-      ? 'Output is outside the group [0, N). Rejected before any check.'
+      ? 'Output is outside the residue range [0, N). Rejected before the proof identity check.'
       : reason === 'bad-input'
-        ? 'The proof element π is outside the group [0, N) — non-canonical encoding. Rejected before any check.'
+        ? 'The proof element π has a non-canonical encoding outside [1, N). Rejected before the proof identity check.'
         : reason === 'challenge-mismatch'
           ? 'The identity holds under the derived challenge, but the transmitted ℓ is not the one this transcript derives — the proof object was altered. Rejected.'
           : 'The identity π^ℓ · x^r ≡ y failed — the output or proof was altered. Rejected.';
@@ -612,10 +601,8 @@ function renderVerify(host: HTMLElement, ok: boolean, reason: string, t: number,
     ]),
     el('p', { class: 'hint', id: 'cost-note', style: 'margin:.7rem 0 0' }, [
       preCheckReject
-        ? 'Nothing was measured on this run: the input failed its range check, so the verifier did no group operations at all.'
-        : ratio.cheaper
-          ? `The verifier's cost does not grow with T — it did ${verifierOps.toLocaleString()} operations here and would do about as many at any difficulty. That is the whole point: the gap widens with every notch of the slider.`
-          : `The verifier's cost does not grow with T — it does roughly this many operations at any difficulty. At T = ${evalOps.toLocaleString()} that fixed cost is larger than the delay itself, so verifying is the expensive side here. Raise the difficulty: the gap only opens once T exceeds the verifier's fixed cost.`,
+        ? 'Nothing was measured on this run. The range check rejected the transcript before any mod-N group operations.'
+        : `The proof identity used ${verifierOps.toLocaleString()} mod-N operations. The count varies with the transcript and is bounded by the challenge width. It excludes challenge derivation, the remainder calculation modulo ℓ, and wall-clock time.`,
     ]),
   );
 }
@@ -655,14 +642,14 @@ function applicationsPanel(): HTMLElement {
 function constructionsPanel(): HTMLElement {
   const p = panel('6', 'How VDFs are built (high level)', 'You do not need the math to get the shape of it.');
   p.append(el('ul', { class: 'constructions' }, [
-    li('Repeated squaring', 'y = x^(2^T) mod N in a group of unknown order. The unknown order is what makes the T squarings unavoidable — this demo’s engine.'),
-    li('Wesolowski proof', 'A single short group element π plus a prime challenge. Tiny proof, very fast verification — what this demo checks.'),
+    li('Repeated squaring', 'This evaluator computes y = x^(2^T) mod N in T chained steps. A security claim that parallel evaluation still requires that depth depends on the repeated-squaring assumption for the chosen group and input distribution.'),
+    li('Wesolowski proof', 'The proof uses one group element π and a challenge derived from the transcript. The verification identity uses fewer mod-N operations than evaluation at sufficiently large T.'),
     el('li', { id: 'challenge-size-note' }, [
-      strong('How big the challenge has to be — '),
-      `this demo hashes to a ${CHALLENGE_BITS}-bit prime ℓ, which is a teaching size. A ${CHALLENGE_BITS}-bit ℓ gives the non-interactive proof about 2^${SOUNDNESS_BITS} soundness, not 2^${CHALLENGE_BITS}: a cheating prover can fix 2^${SOUNDNESS_BITS} primes in advance and re-hash until the challenge lands on one of them (“A Survey of Two Verifiable Delay Functions Using Proof of Exponentiation”, 2024, §3.2). For ${CHALLENGE_BITS}-bit security the prime must be about ${2 * CHALLENGE_BITS} bits. Fine for a toy; not a size to deploy.`,
+      strong('Challenge size and security — '),
+      `this demo uses a ${CHALLENGE_BITS}-bit probable-prime challenge. Under the protocol and group assumptions discussed in A Survey of Two Verifiable Delay Functions Using Proof of Exponentiation (§3.2), this width places an attack-cost upper bound of roughly 2^${SOUNDNESS_BITS} operations. A challenge of about ${2 * CHALLENGE_BITS} bits is needed to push that particular limit to 2^${CHALLENGE_BITS}. The public-factor classroom fixture has no security rating.`,
     ]),
-    li('Pietrzak proof', 'A recursive halving argument: ~log T group elements, no prime sampling, statistically sound. A natural alternative prover.'),
-    li('RSA group vs class group', 'An RSA modulus needs a trusted setup so nobody knows the factors; an imaginary-quadratic class group needs no setup at all.'),
+    li('Pietrzak proof', 'The recursive halving argument uses roughly log₂ T group elements. The statistical soundness result applies to the interactive protocol under its specified group and low-order conditions. The non-interactive construction uses Fiat–Shamir.'),
+    li('RSA group vs class group', 'An RSA group needs a modulus generated so its factors remain unknown. An imaginary-quadratic class group can avoid a secret-factor ceremony and still requires public parameters.'),
   ]));
   return p;
 }
