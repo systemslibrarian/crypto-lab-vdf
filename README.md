@@ -83,3 +83,14 @@ uncaught page exception fails the run.
 ---
 
 *"Whether you eat or drink, or whatever you do, do all to the glory of God." — 1 Corinthians 10:31*
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **Wesolowski construction.** Benjamin Wesolowski. Efficient Verifiable Delay Functions. Journal of Cryptology, 2020, pp. 2113-2147. [doi:10.1007/s00145-020-09364-x](https://doi.org/10.1007/s00145-020-09364-x). The 2020 journal edition of the short-proof construction named by the lab.
+- **VDF construction overview.** Dan Boneh, Benedikt Bünz, Ben Fisch. A Survey of Two Verifiable Delay Functions Using Proof of Exponentiation. IACR Communications in Cryptology, 2024. [doi:10.62056/av7tudhdj](https://doi.org/10.62056/av7tudhdj). Published overview of two VDF constructions using proofs of exponentiation, also linked in the lab’s existing references.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.

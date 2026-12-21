@@ -1,0 +1,50 @@
+{
+  "checkedUtc": "2026-12-21T12:10:56.929724+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "catalogId": "CL613",
+      "catalogRowAtCheck": 735,
+      "doi": "10.1007/s00145-020-09364-x",
+      "crossrefDoi": "10.1007/s00145-020-09364-x",
+      "title": "Efficient Verifiable Delay Functions",
+      "crossrefTitle": [
+        "Efficient Verifiable Delay Functions"
+      ],
+      "authors": [
+        "Benjamin Wesolowski"
+      ],
+      "year": 2020,
+      "publisher": "Springer Science and Business Media LLC",
+      "venue": "Journal of Cryptology",
+      "crossrefPages": "2113-2147",
+      "officialSource": "https://link.springer.com/10.1007/s00145-020-09364-x",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/s00145-020-09364-x",
+      "editionNote": "The DOI identifies the 2020 journal edition. Catalog CL613 identifies the 2018 ePrint 2018/623 entry. No PDF-byte-equivalence, hardness, attack-cost, resource or sequentiality assessment is credited.",
+      "catalogYearAtCheck": 2018,
+      "catalogSourceAtCheck": "https://eprint.iacr.org/2018/623"
+    },
+    {
+      "catalogId": "CL114",
+      "catalogRowAtCheck": 219,
+      "doi": "10.62056/av7tudhdj",
+      "crossrefDoi": "10.62056/av7tudhdj",
+      "title": "A Survey of Two Verifiable Delay Functions Using Proof of Exponentiation",
+      "crossrefTitle": [
+        "A Survey of Two Verifiable Delay Functions   Using Proof of Exponentiation"
+      ],
+      "authors": [
+        "Dan Boneh",
+        "Benedikt Bünz",
+        "Ben Fisch"
+      ],
+      "year": 2024,
+      "publisher": "International Association for Cryptologic Research",
+      "venue": "IACR Communications in Cryptology",
+      "crossrefPages": null,
+      "officialSource": "https://cic.iacr.org/p/1/1/7",
+      "crossrefSource": "https://api.crossref.org/works/10.62056/av7tudhdj",
+      "editionNote": "Published bibliographic edition checked only. No new hardness, attack-cost, resource or sequentiality assessment; existing implementation and claims unchanged."
+    }
+  ]
+}
