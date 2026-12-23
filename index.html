@@ -151,14 +151,35 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Published construction references already cited by the delay-function lesson.</p>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
     <ul role="list">
-      <li role="listitem"><strong>Wesolowski construction.</strong> Benjamin Wesolowski. Efficient Verifiable Delay Functions. Journal of Cryptology, 2020, pp. 2113-2147. <a href="https://doi.org/10.1007/s00145-020-09364-x" target="_blank" rel="noopener noreferrer">doi:10.1007/s00145-020-09364-x</a>. The 2020 journal edition of the short-proof construction named by the lab.</li>
-      <li role="listitem"><strong>VDF construction overview.</strong> Dan Boneh, Benedikt Bünz, Ben Fisch. A Survey of Two Verifiable Delay Functions Using Proof of Exponentiation. IACR Communications in Cryptology, 2024. <a href="https://doi.org/10.62056/av7tudhdj" target="_blank" rel="noopener noreferrer">doi:10.62056/av7tudhdj</a>. Published overview of two VDF constructions using proofs of exponentiation, also linked in the lab’s existing references.</li>
+      <li><strong>Original time-lock puzzle.</strong> Ronald L. Rivest, Adi Shamir, David A. Wagner. Time-lock Puzzles and Timed-release Crypto. MIT Laboratory for Computer Science, technical report MIT/LCS/TR-684, 1996. <a href="https://hdl.handle.net/1721.1/149822" target="_blank" rel="noopener noreferrer">MIT/LCS/TR-684 at DSpace@MIT</a>. Introduces time-lock puzzles for sending information into the future: the delay without a public proof that Exhibits 1 and 4 compare with a VDF.</li>
+      <li><strong>Verifiable delay functions defined.</strong> Dan Boneh, Joseph Bonneau, Benedikt Bünz, Ben Fisch. Verifiable Delay Functions. Advances in Cryptology – CRYPTO 2018, 2018, pp. 757-788. <a href="https://doi.org/10.1007/978-3-319-96884-1_25" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-319-96884-1_25</a>. Introduces verifiable delay functions, which take a long sequential time to compute even with many parallel processors yet have outputs anyone can verify quickly: the two properties Exhibits 2 and 3 measure.</li>
+      <li><strong>Wesolowski construction.</strong> Benjamin Wesolowski. Efficient Verifiable Delay Functions. Journal of Cryptology, 2020, pp. 2113-2147. <a href="https://doi.org/10.1007/s00145-020-09364-x" target="_blank" rel="noopener noreferrer">doi:10.1007/s00145-020-09364-x</a>. The 2020 journal edition of the short-proof construction named by the lab.</li>
+      <li><strong>Pietrzak proof.</strong> Krzysztof Pietrzak. Simple Verifiable Delay Functions. 10th Innovations in Theoretical Computer Science Conference (ITCS 2019), LIPIcs vol. 124, 2019, pp. 60:1-60:15. <a href="https://doi.org/10.4230/LIPIcs.ITCS.2019.60" target="_blank" rel="noopener noreferrer">doi:10.4230/LIPIcs.ITCS.2019.60</a>. Makes the Rivest–Shamir–Wagner puzzle publicly verifiable with a statistically sound proof that y = x^(2^T) mod N, made non-interactive with Fiat–Shamir: the Pietrzak proof that Exhibit 6 sets beside Wesolowski&#39;s.</li>
+      <li><strong>VDF construction overview.</strong> Dan Boneh, Benedikt Bünz, Ben Fisch. A Survey of Two Verifiable Delay Functions Using Proof of Exponentiation. IACR Communications in Cryptology, 2024. <a href="https://doi.org/10.62056/av7tudhdj" target="_blank" rel="noopener noreferrer">doi:10.62056/av7tudhdj</a>. Published overview of two VDF constructions using proofs of exponentiation, also linked in the lab’s existing references.</li>
+      <li><strong>Why the group order must stay hidden.</strong> Lior Rotem, Gil Segev, Ido Shahaf. Generic-Group Delay Functions Require Hidden-Order Groups. Advances in Cryptology – EUROCRYPT 2020, 2020, pp. 155-180. <a href="https://doi.org/10.1007/978-3-030-45727-3_6" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-030-45727-3_6</a>. Shows that delay functions built generically from group operations need a group whose order is hidden, the condition the trapdoor exhibit breaks when the secret factors of N give away the group order and 2^T is reduced modulo it.</li>
+      <li><strong>Repeated squaring and factoring.</strong> Lior Rotem, Gil Segev. Generically Speeding-Up Repeated Squaring Is Equivalent to Factoring: Sharp Thresholds for All Generic-Ring Delay Functions. Advances in Cryptology – CRYPTO 2020, 2020, pp. 481-509. <a href="https://doi.org/10.1007/978-3-030-56877-1_17" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-030-56877-1_17</a>. Proves that speeding up repeated squaring with generic-ring algorithms is equivalent to factoring the modulus, which ties the delay of Exhibit 2 to the factorisation the trapdoor exhibit uses to skip it.</li>
+      <li><strong>Cryptanalysis of algebraic VDFs.</strong> Alex Biryukov, Ben Fisch, Gottfried Herold, Dmitry Khovratovich, Gaëtan Leurent, María Naya-Plasencia, Benjamin Wesolowski. Cryptanalysis of Algebraic Verifiable Delay Functions. Advances in Cryptology – CRYPTO 2024, 2024, pp. 457-490. <a href="https://doi.org/10.1007/978-3-031-68382-4_14" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-031-68382-4_14</a>. Cryptanalysis of verifiable delay functions built from algebraic operations, attack research on whether a claimed delay is really sequential: the assumption that the four-worker simulation in Exhibit 2 says it cannot settle.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-time-lock-puzzle/">Time-Lock Puzzle</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-vrf-gate/">VRF Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-factor-forge/">Factor Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-beacon-lock/">Beacon Lock</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-pulse-chain/">Pulse Chain</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-consensus-arena/">Consensus Arena</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <footer class="scripture-footer">
       <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>

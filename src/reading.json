@@ -1,5 +1,24 @@
 [
   {
+    "label": "Original time-lock puzzle",
+    "citation": "Ronald L. Rivest, Adi Shamir, David A. Wagner. Time-lock Puzzles and Timed-release Crypto. MIT Laboratory for Computer Science, technical report MIT/LCS/TR-684, 1996.",
+    "doi": null,
+    "officialSource": "https://hdl.handle.net/1721.1/149822",
+    "linkLabel": "MIT/LCS/TR-684 at DSpace@MIT",
+    "noDoiReason": "Published as an MIT technical report, which has no DOI; the link is the report's record in MIT's own repository.",
+    "catalogId": "CL18610",
+    "checkedUtc": "2026-12-23",
+    "note": "Introduces time-lock puzzles for sending information into the future: the delay without a public proof that Exhibits 1 and 4 compare with a VDF."
+  },
+  {
+    "label": "Verifiable delay functions defined",
+    "citation": "Dan Boneh, Joseph Bonneau, Benedikt Bünz, Ben Fisch. Verifiable Delay Functions. Advances in Cryptology – CRYPTO 2018, 2018, pp. 757-788.",
+    "doi": "10.1007/978-3-319-96884-1_25",
+    "catalogId": "CL309",
+    "checkedUtc": "2026-12-23",
+    "note": "Introduces verifiable delay functions, which take a long sequential time to compute even with many parallel processors yet have outputs anyone can verify quickly: the two properties Exhibits 2 and 3 measure."
+  },
+  {
     "label": "Wesolowski construction",
     "citation": "Benjamin Wesolowski. Efficient Verifiable Delay Functions. Journal of Cryptology, 2020, pp. 2113-2147.",
     "doi": "10.1007/s00145-020-09364-x",
@@ -8,11 +27,43 @@
     "note": "The 2020 journal edition of the short-proof construction named by the lab."
   },
   {
+    "label": "Pietrzak proof",
+    "citation": "Krzysztof Pietrzak. Simple Verifiable Delay Functions. 10th Innovations in Theoretical Computer Science Conference (ITCS 2019), LIPIcs vol. 124, 2019, pp. 60:1-60:15.",
+    "doi": "10.4230/LIPIcs.ITCS.2019.60",
+    "catalogId": "CL436",
+    "checkedUtc": "2026-12-23",
+    "note": "Makes the Rivest–Shamir–Wagner puzzle publicly verifiable with a statistically sound proof that y = x^(2^T) mod N, made non-interactive with Fiat–Shamir: the Pietrzak proof that Exhibit 6 sets beside Wesolowski's."
+  },
+  {
     "label": "VDF construction overview",
     "citation": "Dan Boneh, Benedikt Bünz, Ben Fisch. A Survey of Two Verifiable Delay Functions Using Proof of Exponentiation. IACR Communications in Cryptology, 2024.",
     "doi": "10.62056/av7tudhdj",
     "catalogId": "CL114",
     "checkedUtc": "2026-12-21",
     "note": "Published overview of two VDF constructions using proofs of exponentiation, also linked in the lab’s existing references."
+  },
+  {
+    "label": "Why the group order must stay hidden",
+    "citation": "Lior Rotem, Gil Segev, Ido Shahaf. Generic-Group Delay Functions Require Hidden-Order Groups. Advances in Cryptology – EUROCRYPT 2020, 2020, pp. 155-180.",
+    "doi": "10.1007/978-3-030-45727-3_6",
+    "catalogId": "EP2020-0225",
+    "checkedUtc": "2026-12-23",
+    "note": "Shows that delay functions built generically from group operations need a group whose order is hidden, the condition the trapdoor exhibit breaks when the secret factors of N give away the group order and 2^T is reduced modulo it."
+  },
+  {
+    "label": "Repeated squaring and factoring",
+    "citation": "Lior Rotem, Gil Segev. Generically Speeding-Up Repeated Squaring Is Equivalent to Factoring: Sharp Thresholds for All Generic-Ring Delay Functions. Advances in Cryptology – CRYPTO 2020, 2020, pp. 481-509.",
+    "doi": "10.1007/978-3-030-56877-1_17",
+    "catalogId": "EP2020-0812",
+    "checkedUtc": "2026-12-23",
+    "note": "Proves that speeding up repeated squaring with generic-ring algorithms is equivalent to factoring the modulus, which ties the delay of Exhibit 2 to the factorisation the trapdoor exhibit uses to skip it."
+  },
+  {
+    "label": "Cryptanalysis of algebraic VDFs",
+    "citation": "Alex Biryukov, Ben Fisch, Gottfried Herold, Dmitry Khovratovich, Gaëtan Leurent, María Naya-Plasencia, Benjamin Wesolowski. Cryptanalysis of Algebraic Verifiable Delay Functions. Advances in Cryptology – CRYPTO 2024, 2024, pp. 457-490.",
+    "doi": "10.1007/978-3-031-68382-4_14",
+    "catalogId": "CL9322",
+    "checkedUtc": "2026-12-23",
+    "note": "Cryptanalysis of verifiable delay functions built from algebraic operations, attack research on whether a claimed delay is really sequential: the assumption that the four-worker simulation in Exhibit 2 says it cannot settle."
   }
 ]

@@ -45,6 +45,98 @@
       "officialSource": "https://cic.iacr.org/p/1/1/7",
       "crossrefSource": "https://api.crossref.org/works/10.62056/av7tudhdj",
       "editionNote": "Published bibliographic edition checked only. No new hardness, attack-cost, resource or sequentiality assessment; existing implementation and claims unchanged."
+    },
+    {
+      "catalogId": "CL309",
+      "doi": "10.1007/978-3-319-96884-1_25",
+      "title": "Verifiable Delay Functions",
+      "authors": [
+        "Dan Boneh",
+        "Joseph Bonneau",
+        "Benedikt Bünz",
+        "Ben Fisch"
+      ],
+      "year": 2018,
+      "venue": "Advances in Cryptology – CRYPTO 2018",
+      "pages": "757-788",
+      "publisher": "Springer",
+      "citation": "Dan Boneh, Joseph Bonneau, Benedikt Bünz, Ben Fisch. Verifiable Delay Functions. Advances in Cryptology – CRYPTO 2018, 2018, pp. 757-788.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-96884-1_25",
+      "note": "The catalog row lists the IACR ePrint version without a DOI; this DOI is the published CRYPTO 2018 version, with the same title, year and first author. OpenAlex carries no abstract for this DOI; the note's description of VDFs follows the OpenAlex abstract of Mahmoody, Smith and Wu (doi:10.4230/LIPIcs.ICALP.2020.83), which credits this paper with introducing the notion."
+    },
+    {
+      "catalogId": "CL436",
+      "doi": "10.4230/LIPIcs.ITCS.2019.60",
+      "title": "Simple Verifiable Delay Functions",
+      "authors": [
+        "Krzysztof Pietrzak"
+      ],
+      "year": 2019,
+      "venue": "10th Innovations in Theoretical Computer Science Conference (ITCS 2019)",
+      "pages": "60:1-60:15",
+      "publisher": "Schloss Dagstuhl – Leibniz-Zentrum für Informatik",
+      "citation": "Krzysztof Pietrzak. Simple Verifiable Delay Functions. 10th Innovations in Theoretical Computer Science Conference (ITCS 2019), LIPIcs vol. 124, 2019, pp. 60:1-60:15.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.4230/LIPIcs.ITCS.2019.60",
+      "note": "The catalog row (year 2018) lists the IACR ePrint version without a DOI; this DOI is the ITCS 2019 version, with the same title and author. The note follows the OpenAlex abstract."
+    },
+    {
+      "catalogId": "EP2020-0225",
+      "doi": "10.1007/978-3-030-45727-3_6",
+      "title": "Generic-Group Delay Functions Require Hidden-Order Groups",
+      "authors": [
+        "Lior Rotem",
+        "Gil Segev",
+        "Ido Shahaf"
+      ],
+      "year": 2020,
+      "venue": "Advances in Cryptology – EUROCRYPT 2020",
+      "pages": "155-180",
+      "publisher": "Springer",
+      "citation": "Lior Rotem, Gil Segev, Ido Shahaf. Generic-Group Delay Functions Require Hidden-Order Groups. Advances in Cryptology – EUROCRYPT 2020, 2020, pp. 155-180.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-030-45727-3_6",
+      "note": "OpenAlex carries no abstract for this DOI; the Further reading note restates the result named in the title."
+    },
+    {
+      "catalogId": "EP2020-0812",
+      "doi": "10.1007/978-3-030-56877-1_17",
+      "title": "Generically Speeding-Up Repeated Squaring Is Equivalent to Factoring: Sharp Thresholds for All Generic-Ring Delay Functions",
+      "authors": [
+        "Lior Rotem",
+        "Gil Segev"
+      ],
+      "year": 2020,
+      "venue": "Advances in Cryptology – CRYPTO 2020",
+      "pages": "481-509",
+      "publisher": "Springer",
+      "citation": "Lior Rotem, Gil Segev. Generically Speeding-Up Repeated Squaring Is Equivalent to Factoring: Sharp Thresholds for All Generic-Ring Delay Functions. Advances in Cryptology – CRYPTO 2020, 2020, pp. 481-509.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-030-56877-1_17",
+      "note": "OpenAlex carries no abstract for this DOI; the Further reading note restates the result named in the title."
+    },
+    {
+      "catalogId": "CL9322",
+      "doi": "10.1007/978-3-031-68382-4_14",
+      "title": "Cryptanalysis of Algebraic Verifiable Delay Functions",
+      "authors": [
+        "Alex Biryukov",
+        "Ben Fisch",
+        "Gottfried Herold",
+        "Dmitry Khovratovich",
+        "Gaëtan Leurent",
+        "María Naya-Plasencia",
+        "Benjamin Wesolowski"
+      ],
+      "year": 2024,
+      "venue": "Advances in Cryptology – CRYPTO 2024",
+      "pages": "457-490",
+      "publisher": "Springer",
+      "citation": "Alex Biryukov, Ben Fisch, Gottfried Herold, Dmitry Khovratovich, Gaëtan Leurent, María Naya-Plasencia, Benjamin Wesolowski. Cryptanalysis of Algebraic Verifiable Delay Functions. Advances in Cryptology – CRYPTO 2024, 2024, pp. 457-490.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-031-68382-4_14",
+      "note": "OpenAlex carries no abstract for this DOI; the Further reading note keeps to the title."
     }
   ]
 }

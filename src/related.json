@@ -1,0 +1,8 @@
+[
+  { "id": "time-lock-puzzle", "title": "Time-Lock Puzzle" },
+  { "id": "vrf-gate", "title": "VRF Gate" },
+  { "id": "factor-forge", "title": "Factor Forge" },
+  { "id": "beacon-lock", "title": "Beacon Lock" },
+  { "id": "pulse-chain", "title": "Pulse Chain" },
+  { "id": "consensus-arena", "title": "Consensus Arena" }
+]
