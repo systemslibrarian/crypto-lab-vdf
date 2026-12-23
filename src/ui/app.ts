@@ -114,6 +114,7 @@ function flipLowBit(v: GroupElement): GroupElement {
 export function mount(root: HTMLElement): void {
   root.append(
     lede(),
+    exhibitStrip(),
     whatIsPanel(),
     evaluatePanel(),
     verifyPanel(),
@@ -141,6 +142,33 @@ function lede(): HTMLElement {
         'Under the repeated-squaring assumption, the chosen group and input distribution impose a sequential delay. Faster hardware can still execute each step more quickly. Public verification is a building block for systems such as randomness beacons.',
       ]),
     ]),
+  ]);
+}
+
+// ── Exhibit strip ────────────────────────────────────────────────────────────
+/**
+ * The jump menu every lab shares: one numbered cell per exhibit, in page order. Each target
+ * is the exhibit's own section (`panel()` gives panel N the id `exhibit-N`; the trapdoor
+ * details is `exhibit-7`). The numbers are aria-hidden, so each link is named by its title.
+ */
+const EXHIBITS: ReadonlyArray<readonly [id: string, title: string]> = [
+  ['exhibit-1', 'What is a VDF?'],
+  ['exhibit-2', 'Evaluate the VDF'],
+  ['exhibit-3', 'Verify the proof'],
+  ['exhibit-4', 'Time-lock puzzle vs VDF'],
+  ['exhibit-5', 'Where VDFs are used'],
+  ['exhibit-6', 'How VDFs are built'],
+  ['exhibit-7', 'Reveal the trapdoor'],
+];
+function exhibitStrip(): HTMLElement {
+  return el('nav', { class: 'exhibit-strip', 'aria-label': 'Exhibits' }, [
+    el('ol', { role: 'list' }, EXHIBITS.map(([id, title], i) =>
+      el('li', {}, [
+        el('a', { class: 'exhibit-strip-item', href: `#${id}` }, [
+          el('span', { class: 'exhibit-strip-num', 'aria-hidden': 'true' }, [String(i + 1).padStart(2, '0')]),
+          ` ${title}`,
+        ]),
+      ]))),
   ]);
 }
 
@@ -706,7 +734,7 @@ function trapdoorPanel(): HTMLElement {
     );
   });
 
-  const d = el('details', { class: 'trapdoor' }, [
+  const d = el('details', { class: 'trapdoor', id: 'exhibit-7' }, [
     el('summary', {}, ['⚠ Reveal the trapdoor — what the VDF assumes nobody can do']),
     el('p', {}, [
       'The honest evaluator never reads how N factors, so it must grind through every squaring. Anyone who ',
@@ -721,7 +749,7 @@ function trapdoorPanel(): HTMLElement {
 
 // ── shared small builders ────────────────────────────────────────────────────
 function panel(num: string, title: string, hint: string): HTMLElement {
-  const p = el('section', { class: 'panel' }, [
+  const p = el('section', { class: 'panel', id: `exhibit-${num}` }, [
     el('h2', {}, [el('span', { class: 'num' }, [num]), title]),
   ]);
   if (hint) p.append(el('p', { class: 'hint' }, [hint]));

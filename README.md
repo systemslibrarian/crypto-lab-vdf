@@ -80,10 +80,6 @@ uncaught page exception fails the run.
 > [systemslibrarian.github.io/crypto-lab](https://systemslibrarian.github.io/crypto-lab/)
 > — spanning Atbash (600 BCE) through NIST FIPS 203/204/205 (2024).
 
----
-
-*"Whether you eat or drink, or whatever you do, do all to the glory of God." — 1 Corinthians 10:31*
-
 ## Further reading
 
 <!-- BEGIN GENERATED FURTHER READING -->
@@ -115,3 +111,7 @@ The page and this list share `src/reading.json`. Run `npm run reading:write` in 
 - [Consensus Arena](https://systemslibrarian.github.io/crypto-lab-consensus-arena/)
 
 <!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*"Whether you eat or drink, or whatever you do, do all to the glory of God." — 1 Corinthians 10:31*
