@@ -63,7 +63,7 @@
       "citation": "Dan Boneh, Joseph Bonneau, Benedikt Bünz, Ben Fisch. Verifiable Delay Functions. Advances in Cryptology – CRYPTO 2018, 2018, pp. 757-788.",
       "checkedUtc": "2026-12-23",
       "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-96884-1_25",
-      "note": "The catalog row lists the IACR ePrint version without a DOI; this DOI is the published CRYPTO 2018 version, with the same title, year and first author. OpenAlex carries no abstract for this DOI; the note's description of VDFs follows the OpenAlex abstract of Mahmoody, Smith and Wu (doi:10.4230/LIPIcs.ICALP.2020.83), which credits this paper with introducing the notion."
+      "note": "The catalog row lists the IACR ePrint version without a DOI; this DOI is the published CRYPTO 2018 version, with the same title, year and first author. OpenAlex carries no abstract for this DOI; the note's description of VDFs follows the OpenAlex abstract of Mahmoody, Smith and Wu (doi:10.4230/LIPIcs.ICALP.2020.83), which credits this paper with introducing the notion and describes VDF outputs as efficiently verifiable."
     },
     {
       "catalogId": "CL436",
@@ -136,7 +136,7 @@
       "citation": "Alex Biryukov, Ben Fisch, Gottfried Herold, Dmitry Khovratovich, Gaëtan Leurent, María Naya-Plasencia, Benjamin Wesolowski. Cryptanalysis of Algebraic Verifiable Delay Functions. Advances in Cryptology – CRYPTO 2024, 2024, pp. 457-490.",
       "checkedUtc": "2026-12-23",
       "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-031-68382-4_14",
-      "note": "OpenAlex carries no abstract for this DOI; the Further reading note keeps to the title."
+      "note": "OpenAlex carries no abstract for this DOI. The Further reading note keeps to the title and names the candidates the catalog row lists for this paper (objects: VDF; Sloth++; Veedo; MinRoot); it makes no claim about the paper's results."
     }
   ]
 }

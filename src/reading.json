@@ -16,7 +16,7 @@
     "doi": "10.1007/978-3-319-96884-1_25",
     "catalogId": "CL309",
     "checkedUtc": "2026-12-23",
-    "note": "Introduces verifiable delay functions, which take a long sequential time to compute even with many parallel processors yet have outputs anyone can verify quickly: the two properties Exhibits 2 and 3 measure."
+    "note": "Introduces verifiable delay functions, which take a long sequential time to compute even with many parallel processors yet whose outputs can be verified quickly: the two properties Exhibits 2 and 3 measure."
   },
   {
     "label": "Wesolowski construction",
@@ -56,7 +56,7 @@
     "doi": "10.1007/978-3-030-56877-1_17",
     "catalogId": "EP2020-0812",
     "checkedUtc": "2026-12-23",
-    "note": "Proves that speeding up repeated squaring with generic-ring algorithms is equivalent to factoring the modulus, which ties the delay of Exhibit 2 to the factorisation the trapdoor exhibit uses to skip it."
+    "note": "Proves that speeding up repeated squaring with generic-ring algorithms is equivalent to factoring the modulus, which ties the delay of Exhibit 2 to the factorization the trapdoor exhibit uses to skip it."
   },
   {
     "label": "Cryptanalysis of algebraic VDFs",
@@ -64,6 +64,6 @@
     "doi": "10.1007/978-3-031-68382-4_14",
     "catalogId": "CL9322",
     "checkedUtc": "2026-12-23",
-    "note": "Cryptanalysis of verifiable delay functions built from algebraic operations, attack research on whether a claimed delay is really sequential: the assumption that the four-worker simulation in Exhibit 2 says it cannot settle."
+    "note": "Cryptanalysis of algebraic VDF candidates such as Sloth++, Veedo and MinRoot, which are built differently from the RSA-group squaring used here: attack research on VDF designs, and a reminder that a VDF's delay is an assumption, as the four-worker simulation in Exhibit 2 says of repeated squaring."
   }
 ]
