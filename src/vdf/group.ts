@@ -53,9 +53,21 @@ export function groupPow(base: GroupElement, exp: bigint): GroupElement {
   return result;
 }
 
+/**
+ * The agreed form of a value: the smaller of v and N − v.
+ *
+ * In an RSA group everybody knows one element of small order: −1, whose square is 1. Any odd ℓ
+ * gives (−1)^ℓ = −1, so if y with proof π passes the Wesolowski identity, a prover can also make
+ * a proof that passes for N − y, which is a false output. The usual repair is to work with v and
+ * −v as ONE element. Results are stored in this form and the verifier refuses any other form.
+ */
+export function dropSign(v: GroupElement): GroupElement {
+  return (2n * v > N ? N - v : v) as GroupElement;
+}
+
 /** Map arbitrary user input to a group element coprime to N (so trapdoor/Euler identity holds). */
 export function toElement(input: bigint): GroupElement {
-  let x = ((input % N) + N) % N;
+  let x: bigint = dropSign((((input % N) + N) % N) as GroupElement);
   if (x < 2n) x += 2n;
   // Nudge into the coprime, non-degenerate range. With a 512-bit N this loop is essentially never taken.
   while (gcdBig(x, N) !== 1n || x <= 1n || x >= N - 1n) {

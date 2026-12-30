@@ -430,6 +430,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   for (const [label, button, box] of [
     ['y', 'Tamper with y', 'y'],
     ['π', 'Tamper with π', 'pi'],
+    ['N − y claim', 'Claim N − y with a proof made for it', 'y'],
   ] as const) {
     await page.getByRole('button', { name: button }).click();
     // Tampering marks the result stale first — its own colour, `.status.warn`.

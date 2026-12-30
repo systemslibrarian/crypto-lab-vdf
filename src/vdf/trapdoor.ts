@@ -7,7 +7,7 @@
 // This is NEVER the default path and is NEVER wired into eval.ts or wesolowski.ts. It exists
 // only behind an explicit "reveal the trapdoor" control so the lesson is concrete.
 
-import { LAMBDA, groupPow, powmodSmall, toElement } from './group';
+import { LAMBDA, dropSign, groupPow, powmodSmall, toElement } from './group';
 import type { GroupElement, Steps } from './types';
 
 /**
@@ -18,5 +18,5 @@ import type { GroupElement, Steps } from './types';
 export function cheatWithFactors(input: bigint, t: Steps): GroupElement {
   const x = toElement(input);
   const shortExp = powmodSmall(2n, BigInt(t), LAMBDA); // 2^T mod λ(N) — the shortcut
-  return groupPow(x, shortExp);
+  return dropSign(groupPow(x, shortExp));
 }

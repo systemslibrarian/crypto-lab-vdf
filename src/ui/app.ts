@@ -4,7 +4,7 @@
 import { N, ops, resetOps } from '../vdf/group';
 import { evaluateSteps, type EvalResult } from '../vdf/eval';
 import { raceWorkers } from '../vdf/parallel';
-import { proveWithCost, verify, CHALLENGE_BITS, SOUNDNESS_BITS } from '../vdf/wesolowski';
+import { negatedClaim, proveWithCost, verify, CHALLENGE_BITS, SOUNDNESS_BITS } from '../vdf/wesolowski';
 import { cheatWithFactors } from '../vdf/trapdoor';
 import { asSteps, type GroupElement, type Proof } from '../vdf/types';
 
@@ -83,6 +83,9 @@ interface State {
   proveOps: number;             // mod-N operations prove() spent generating π for this run
   shownY: GroupElement | null;  // what the verifier is handed (may be tampered)
   shownPi: GroupElement | null; // proof element handed to the verifier (may be tampered)
+  shownL: bigint | null;        // challenge handed to the verifier (changes with a −y claim)
+  /** Set while the shown transcript is the −y claim: does the plain identity pass for it? */
+  negatedPasses: boolean | null;
   /** Changes whenever the transcript or the inputs behind it change. */
   revision: number;
 }
@@ -92,6 +95,8 @@ const state: State = {
   proveOps: 0,
   shownY: null,
   shownPi: null,
+  shownL: null,
+  negatedPasses: null,
   revision: 0,
 };
 
@@ -199,7 +204,7 @@ function whatIsPanel(): HTMLElement {
       el('p', {}, [
         'The classroom evaluator performs ',
         el('code', {}, ['y = x^(2^T) mod N']),
-        '. Each of the T squarings in this algorithm uses the previous result. The ',
+        '. Each of the T squarings in this algorithm uses the previous result. At the end it writes the result as the smaller of y and N − y, because this lab counts those two as one element (Exhibit 3 shows why). The ',
         strong('Wesolowski proof'),
         ' lets a verifier check y using a short proof. The toy modulus has public factors. The ordinary evaluator and verifier ignore them. A deployment needs suitable group parameters and a sequentiality assumption about evaluation without the trapdoor.',
       ]),
@@ -276,6 +281,8 @@ function evaluatePanel(): HTMLElement {
     state.proveOps = 0;
     state.shownY = null;
     state.shownPi = null;
+    state.shownL = null;
+    state.negatedPasses = null;
     output.replaceChildren();
     counter.textContent = 'Input changed — press Evaluate to re-run.';
     bar.style.width = '0';
@@ -404,6 +411,8 @@ async function finalizeEval(
   state.proof = proof;
   state.proveOps = proveOps;
   state.shownPi = proof.pi;
+  state.shownL = proof.l;
+  state.negatedPasses = null;
   output.replaceChildren(
     monoBox('N =', N, false, 'n'),
     monoBox('x =', res.x, false, 'x'),
@@ -492,10 +501,11 @@ function verifyPanel(): HTMLElement {
   const verifyBtn = el('button', { type: 'button', id: 'verify-btn', disabled: true }, ['Verify']);
   const tamperY = el('button', { type: 'button', class: 'danger' }, ['Tamper with y']);
   const tamperPi = el('button', { type: 'button', class: 'danger' }, ['Tamper with π']);
+  const negate = el('button', { type: 'button', class: 'danger', id: 'negate-btn' }, ['Claim N − y with a proof made for it']);
   const reset = el('button', { type: 'button', class: 'secondary' }, ['Reset tamper']);
 
   const refreshOutput = () => {
-    if (!state.result || state.shownY === null || state.shownPi === null) return;
+    if (!state.result || state.shownY === null || state.shownPi === null || state.shownL === null) return;
     const out = document.getElementById('eval-output');
     if (!out || !state.proof) return;
     out.replaceChildren(
@@ -503,24 +513,41 @@ function verifyPanel(): HTMLElement {
       monoBox('x =', state.result.x, false, 'x'),
       monoBox('y =', state.shownY, state.shownY !== state.result.y, 'y'),
       proofCaption(state.proveOps),
-      monoBox('ℓ =', state.proof.l, false, 'l'),
+      monoBox('ℓ =', state.shownL, state.shownL !== state.proof.l, 'l'),
       monoBox('π =', state.shownPi, state.shownPi !== state.proof.pi, 'pi'),
     );
   };
 
-  tamperY.addEventListener('click', () => { if (state.shownY !== null) { state.revision++; state.shownY = flipLowBit(state.shownY); refreshOutput(); markStale(result); } });
-  tamperPi.addEventListener('click', () => { if (state.shownPi !== null) { state.revision++; state.shownPi = flipLowBit(state.shownPi); refreshOutput(); markStale(result); } });
+  tamperY.addEventListener('click', () => { if (state.shownY !== null) { state.revision++; state.negatedPasses = null; state.shownY = flipLowBit(state.shownY); refreshOutput(); markStale(result); } });
+  tamperPi.addEventListener('click', () => { if (state.shownPi !== null) { state.revision++; state.negatedPasses = null; state.shownPi = flipLowBit(state.shownPi); refreshOutput(); markStale(result); } });
+  // The one forgery here that needs no luck: N − y is false, and a proof that passes the plain
+  // identity for it costs no more than the honest proof.
+  negate.addEventListener('click', () => {
+    if (!state.result || !state.proof) return;
+    const { x, y, t } = state.result;
+    const revision = ++state.revision;
+    markStale(result);
+    void negatedClaim(x, y, t).then((claim) => {
+      if (revision !== state.revision) return;
+      state.shownY = claim.y;
+      state.shownPi = claim.proof.pi;
+      state.shownL = claim.proof.l;
+      state.negatedPasses = claim.identityHolds;
+      refreshOutput();
+    });
+  });
   reset.addEventListener('click', () => {
-    if (state.result && state.proof) { state.revision++; state.shownY = state.result.y; state.shownPi = state.proof.pi; refreshOutput(); markStale(result); }
+    if (state.result && state.proof) { state.revision++; state.shownY = state.result.y; state.shownPi = state.proof.pi; state.shownL = state.proof.l; state.negatedPasses = null; refreshOutput(); markStale(result); }
   });
 
   verifyBtn.addEventListener('click', () => {
-    if (!state.result || !state.proof || state.shownY === null || state.shownPi === null) return;
+    if (!state.result || !state.proof || state.shownY === null || state.shownPi === null || state.shownL === null) return;
     verifyBtn.setAttribute('disabled', '');
     void (async () => {
       const r = state.result!;
       const shownY = state.shownY!;
-      const proof = { l: state.proof!.l, pi: state.shownPi! };
+      const proof = { l: state.shownL!, pi: state.shownPi! };
+      const negatedPasses = state.negatedPasses;
       const revision = state.revision;
       const res = await verify(r.x, shownY, r.t, proof);
       // WebCrypto yields while deriving the challenge. An input edit, tamper, reset, or new
@@ -534,7 +561,7 @@ function verifyPanel(): HTMLElement {
         if (state.result && state.proof) verifyBtn.removeAttribute('disabled');
         return;
       }
-      renderVerify(result, res.ok, res.reason, r.t, res.verifierOps);
+      renderVerify(result, res.ok, res.reason, r.t, res.verifierOps, negatedPasses);
       verifyBtn.removeAttribute('disabled');
     })();
   });
@@ -544,9 +571,11 @@ function verifyPanel(): HTMLElement {
       el('div', {}, [verifyBtn]),
       el('div', {}, [tamperY]),
       el('div', {}, [tamperPi]),
+      el('div', {}, [negate]),
       el('div', {}, [reset]),
     ]),
     el('p', { class: 'hint', style: 'margin:.7rem 0 0' }, ['Evaluate first, then verify. Tamper, then verify again — a real VDF must reject any altered output or proof.']),
+    el('p', { class: 'hint', id: 'sign-note', style: 'margin:.5rem 0 0' }, ['The third red button makes the strongest false claim on this page. Everybody knows −1, and −1 squared is 1. For an odd ℓ, (−1)^ℓ is −1, so a prover who has y can also make a proof for N − y that passes the plain identity, without any factor of N. The verifier therefore counts v and N − v as one element and accepts only the smaller of the two.']),
     result,
   );
   return p;
@@ -584,7 +613,7 @@ function costRatio(evalOps: number, verifierOps: number): { text: string; cap: s
   };
 }
 
-function renderVerify(host: HTMLElement, ok: boolean, reason: string, t: number, verifierOps: number): void {
+function renderVerify(host: HTMLElement, ok: boolean, reason: string, t: number, verifierOps: number, negatedPasses: boolean | null = null): void {
   const evalOps = t;
   const ratio = costRatio(evalOps, verifierOps);
   /**
@@ -600,9 +629,13 @@ function renderVerify(host: HTMLElement, ok: boolean, reason: string, t: number,
       ? 'Output is outside the residue range [0, N). Rejected before the proof identity check.'
       : reason === 'bad-input'
         ? 'The proof element π has a non-canonical encoding outside [1, N). Rejected before the proof identity check.'
-        : reason === 'challenge-mismatch'
-          ? 'The identity holds under the derived challenge, but the transmitted ℓ is not the one this transcript derives — the proof object was altered. Rejected.'
-          : 'The identity π^ℓ · x^r ≡ y failed — the output or proof was altered. Rejected.';
+        : reason === 'wrong-sign'
+          ? negatedPasses
+            ? 'This proof does satisfy π^ℓ · x^r ≡ y for the claimed N − y, and N − y is not the output. The sign rule stops it: the claimed value is not the smaller of the two. Rejected before the proof identity check.'
+            : 'A value is not the smaller of v and N − v. Rejected before the proof identity check.'
+          : reason === 'challenge-mismatch'
+            ? 'The identity holds under the derived challenge, but the transmitted ℓ is not the one this transcript derives — the proof object was altered. Rejected.'
+            : 'The identity π^ℓ · x^r ≡ y failed — the output or proof was altered. Rejected.';
   host.replaceChildren(
     el('div', { class: `status ${ok ? 'ok' : 'alarm'}` }, [
       el('span', { class: 'ico' }, [ok ? '✓' : '✗']),
@@ -647,7 +680,7 @@ function comparisonPanel(): HTMLElement {
       el('tr', {}, [el('td', {}, ['Resists parallel speedup']), el('td', {}, [yes('Yes ✓')]), el('td', {}, [yes('Yes ✓')])]),
       el('tr', {}, [el('td', {}, ['Anyone can solve it, no secret needed']), el('td', {}, [yes('Yes ✓ — just do the T squarings')]), el('td', {}, [yes('Yes ✓ — just do the T squarings')])]),
       el('tr', {}, [el('td', {}, ['Ships a succinct proof of the result']), el('td', {}, [no('No ✗')]), el('td', {}, [yes('Yes ✓ — one short proof')])]),
-      el('tr', {}, [el('td', {}, ['Cost for a third party to check an answer']), el('td', {}, [no('Redo all T squarings (or hold the trapdoor)')]), el('td', {}, [yes('A handful of operations')])]),
+      el('tr', {}, [el('td', {}, ['Cost for a third party to check an answer']), el('td', {}, [no('Redo all T squarings (or hold the trapdoor)')]), el('td', {}, [yes('A few hundred mod-N operations here, whatever T is')])]),
       el('tr', {}, [el('td', {}, ['Typical use']), el('td', {}, ['Send a message into the future']), el('td', {}, ['Publicly trustworthy delay & randomness'])]),
     ]),
   );
@@ -677,7 +710,7 @@ function constructionsPanel(): HTMLElement {
       `this demo uses a ${CHALLENGE_BITS}-bit probable-prime challenge. Under the protocol and group assumptions discussed in A Survey of Two Verifiable Delay Functions Using Proof of Exponentiation (§3.2), this width places an attack-cost upper bound of roughly 2^${SOUNDNESS_BITS} operations. A challenge of about ${2 * CHALLENGE_BITS} bits is needed to push that particular limit to 2^${CHALLENGE_BITS}. The public-factor classroom fixture has no security rating.`,
     ]),
     li('Pietrzak proof', 'The recursive halving argument uses roughly log₂ T group elements. The statistical soundness result applies to the interactive protocol under its specified group and low-order conditions. The non-interactive construction uses Fiat–Shamir.'),
-    li('RSA group vs class group', 'An RSA group needs a modulus generated so its factors remain unknown. An imaginary-quadratic class group can avoid a secret-factor ceremony and still requires public parameters.'),
+    li('RSA group vs class group', 'An RSA group needs a modulus generated so its factors remain unknown. It also contains −1, an element of known order 2, so a safe scheme counts v and N − v as one element. An imaginary-quadratic class group can avoid a secret-factor ceremony and still requires public parameters.'),
   ]));
   return p;
 }

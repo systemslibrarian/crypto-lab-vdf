@@ -3,7 +3,8 @@
 ## What It Is
 
 This demo pairs **repeated modular squaring** to compute `y = x^(2^T) mod N` with the
-**Wesolowski short proof**. Its ordinary evaluator takes T chained squarings. A deployment's
+**Wesolowski short proof**. The output is written as the smaller of `y` and `N − y`, because
+the lab counts those two as one element (see below). Its ordinary evaluator takes T chained squarings. A deployment's
 sequentiality claim depends on the repeated-squaring assumption for its group and input
 distribution. This 512-bit classroom modulus has public factors. The ordinary evaluator and
 verifier ignore them, and the fixture has no production security rating.
@@ -19,6 +20,13 @@ assumptions, [Boneh, Bünz and Fisch, §3.2](https://doi.org/10.62056/av7tudhdj)
 upper bound of roughly 2^64 on attack work at that width. This estimate belongs to the
 construction analyzed in the paper. For group setup and the proof, see
 [Wesolowski, §§3–4](https://doi.org/10.1007/s00145-020-09364-x).
+
+An RSA group contains −1, whose square is 1, and everybody knows it. For an odd challenge ℓ,
+`(−1)^ℓ = −1`, so a prover who has `y` can also make a proof for the false output `N − y` that
+passes `π^ℓ · x^r ≡ y (mod N)`, without any factor of `N`. The verifier therefore counts `v` and
+`N − v` as one element and accepts only the smaller one for `x`, `y` and `π`. Until 30 December
+2026 this lab compared the identity modulo `N` alone and accepted that forgery. The page now has a
+button that makes it, shows that the plain identity passes, and shows the rejection.
 
 ## When to Use It
 
@@ -48,7 +56,7 @@ together, their critical path is a quarter as deep and they land on a *different
 which is why this particular parallel strategy fails. Verify checks the short proof and
 compares the counted identity operations with the evaluation count at the selected T.
 Tamper buttons flip a bit of the output or
-proof so you can see verification fail-closed. A clearly-labeled "reveal the trapdoor" section
+proof so you can see verification fail-closed, and a third one claims `N − y` with a proof made for it. A clearly-labeled "reveal the trapdoor" section
 shows how knowing `N`'s secret factors turns the delay from linear in `T` into a constant —
 exactly what a VDF assumes no one can do. There is no encryption/decryption here; the
 operation is evaluate-and-verify.
@@ -68,7 +76,7 @@ No environment variables are required. Run `npm test` for the cryptographic test
 values the page computed — the step count the difficulty control asked for, the eval/verify
 cost tiles stating the direction their own two numbers show at five difficulties spanning
 both regimes, the trapdoor headline stating the speed its own two op counts show at both ends
-of the slider, both tamper paths reaching a rejection that names its cause, a pre-check
+of the slider, both tamper paths and the `N − y` claim reaching a rejection that names its cause, a pre-check
 rejection printing no cost comparison at all, the four-worker exhibit's own arithmetic and its
 zero Web Worker constructions, and every result retiring when its input changes — including
 mid-run. Both claims suites are deployment gates. Any

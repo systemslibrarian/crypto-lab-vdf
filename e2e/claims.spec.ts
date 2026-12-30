@@ -305,6 +305,39 @@ test('tampering with the proof π is rejected and names the cause', async ({ pag
   await expect(page.locator('#verify-result')).toContainText('identity π^ℓ · x^r ≡ y failed');
 });
 
+test('N − y with a proof made for it passes the plain identity and is still rejected', async ({ page }) => {
+  await page.goto('.');
+  await evaluateAt(page, 11);
+  const honestY = BigInt(await mono(page, 'y'));
+  const n = BigInt(await mono(page, 'n'));
+  expect(2n * honestY < n, 'the output is the smaller of y and N − y').toBe(true);
+
+  await page.locator('#negate-btn').click();
+  await expect(page.locator('[data-mono="y"]')).toContainText('(tampered)');
+  const [y, l, pi, x] = [
+    BigInt(await mono(page, 'y')), BigInt(await mono(page, 'l')),
+    BigInt(await mono(page, 'pi')), BigInt(await mono(page, 'x')),
+  ];
+  expect(y).toBe(n - honestY);
+  // Recompute the plain identity here, from the numbers on the page.
+  const power = (base: bigint, exponent: bigint, m: bigint): bigint => {
+    let out = 1n;
+    for (let b = base % m, e = exponent; e > 0n; e >>= 1n, b = (b * b) % m) if (e & 1n) out = (out * b) % m;
+    return out;
+  };
+  expect((power(pi, l, n) * power(x, power(2n, 2048n, l), n)) % n, 'the forged proof passes it').toBe(y);
+
+  await verifyOnce(page);
+  const result = page.locator('#verify-result');
+  await expect(result).toContainText('Rejected');
+  await expect(result).toContainText('The sign rule stops it');
+
+  await page.getByRole('button', { name: 'Reset tamper' }).click();
+  expect(BigInt(await mono(page, 'y'))).toBe(honestY);
+  await verifyOnce(page);
+  await expect(result).toContainText('Verified');
+});
+
 /**
  * A rejection that happens before the identity check does no group work, so there is no cost
  * comparison to print. The tile used to compute `Math.max(1, Math.round(T / Math.max(1, 0)))`

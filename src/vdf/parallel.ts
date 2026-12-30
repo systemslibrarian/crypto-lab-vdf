@@ -18,7 +18,7 @@
 //
 // This module never touches P, Q, PHI, or LAMBDA — see group.ts.
 
-import { N, groupMul, groupSquare, toElement } from './group';
+import { N, dropSign, groupMul, groupSquare, toElement } from './group';
 import type { GroupElement, Steps } from './types';
 
 export interface RaceResult {
@@ -58,6 +58,7 @@ export function raceWorkers(input: bigint, t: Steps, workers = 4): RaceResult {
   for (const slice of stepsPerWorker) {
     for (let i = 0; i < slice; i++) chained = groupSquare(chained);
   }
+  chained = dropSign(chained);
 
   // B: started together — every worker squares its own slice starting from x,
   // and the outputs are combined the only way independent shares can be.
@@ -67,7 +68,7 @@ export function raceWorkers(input: bigint, t: Steps, workers = 4): RaceResult {
     for (let i = 0; i < slice; i++) share = groupSquare(share);
     combined = groupMul(combined, share);
   }
-  const startedTogetherY = (((combined % N) + N) % N) as GroupElement;
+  const startedTogetherY = dropSign((((combined % N) + N) % N) as GroupElement);
 
   return {
     workers,

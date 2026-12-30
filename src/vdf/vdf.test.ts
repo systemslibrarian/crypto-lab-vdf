@@ -2,20 +2,21 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { LAMBDA, N, ops, powmodSmall, resetOps, toElement } from './group';
+import { LAMBDA, N, dropSign, ops, powmodSmall, resetOps, toElement } from './group';
 import { evaluate } from './eval';
-import { CHALLENGE_BITS, SOUNDNESS_BITS, hashToPrime, prove, verify } from './wesolowski';
+import { CHALLENGE_BITS, SOUNDNESS_BITS, hashToPrime, negatedClaim, prove, verify } from './wesolowski';
 import { cheatWithFactors } from './trapdoor';
 import { raceWorkers, sliceSteps } from './parallel';
 import { MAX_STEPS, asSteps } from './types';
 
 describe('evaluation correctness', () => {
-  it('T sequential squarings equal x^(2^T) mod N via the group-order shortcut', () => {
+  it('T sequential squarings equal x^(2^T) mod N, up to sign, via the group-order shortcut', () => {
     for (const t of [0, 1, 5, 13, 64]) {
       const { x, y } = evaluate(42n, asSteps(t));
       const shortExp = powmodSmall(2n, BigInt(t), LAMBDA); // 2^T mod λ(N)
       const reference = powmodSmall(x, shortExp, N);
-      expect(y).toBe(reference);
+      expect([reference, N - reference]).toContain(y);
+      expect(2n * y < N, 'y is the smaller of the two').toBe(true);
     }
   });
 
@@ -96,6 +97,41 @@ describe('fail-closed', () => {
     // failure it is — only an altered ℓ field on an otherwise-honest proof lands here.
     const tamperedY = await verify(x, ((y + 1n) % N) as typeof y, t, proof);
     expect(tamperedY.reason).toBe('identity-failed');
+  });
+
+  it('rejects N − y even with a proof that passes the plain identity for it', async () => {
+    // The forgery needs no factor of N. A verifier that compared π^ℓ·x^r with y alone accepted
+    // it, so one input had two "verified" outputs.
+    for (const [input, steps] of [[42n, 16], [42n, 64], [42n, 2048], [7n, 1024], [99n, 257]] as const) {
+      const t = asSteps(steps);
+      const { x, y } = evaluate(input, t);
+      const claim = await negatedClaim(x, y, t);
+      expect(claim.y).toBe(N - y);
+      expect(claim.proof.l).toBe(await hashToPrime(x, claim.y, t));
+      const r = powmodSmall(2n, BigInt(steps), claim.proof.l);
+      const plain = (powmodSmall(claim.proof.pi, claim.proof.l, N) * powmodSmall(x, r, N)) % N;
+      expect(plain, 'the plain identity holds for the false output').toBe(claim.y);
+      expect(claim.identityHolds).toBe(true);
+      const res = await verify(x, claim.y, t, claim.proof);
+      expect(res.ok).toBe(false);
+      expect(res.reason).toBe('wrong-sign');
+    }
+  });
+
+  it('rejects N − π, the other way to write an honest proof', async () => {
+    const t = asSteps(2048);
+    const { x, y } = evaluate(42n, t);
+    const proof = await prove(x, y, t);
+    expect((await verify(x, y, t, proof)).ok).toBe(true);
+    const res = await verify(x, y, t, { l: proof.l, pi: (N - proof.pi) as typeof proof.pi });
+    expect(res.ok).toBe(false);
+    expect(res.reason).toBe('wrong-sign');
+  });
+
+  it('treats x and N − x as one input', () => {
+    expect(toElement(-42n)).toBe(42n);
+    expect(dropSign(toElement(N - 42n))).toBe(42n);
+    expect(evaluate(-42n, asSteps(64)).y).toBe(evaluate(42n, asSteps(64)).y);
   });
 
   it('rejects an out-of-range output', async () => {

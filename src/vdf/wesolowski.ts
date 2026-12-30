@@ -11,12 +11,14 @@
 //
 // Identity:  given y = x^(2^T) mod N and prime challenge ℓ = H(N,x,y,T),
 //            π = x^⌊2^T/ℓ⌋ mod N  and  r = 2^T mod ℓ,
-//            verification accepts iff  π^ℓ · x^r ≡ y  (mod N).
+//            verification accepts iff  π^ℓ · x^r ≡ y  (mod N),
+//            where v and N − v count as one element and only the smaller one is accepted.
+//            Without that rule N − y has a passing proof too: see negatedClaim().
 //
 // INVARIANT: this module never imports P, Q, PHI, or LAMBDA — prover and verifier do not
 // know the group order. See group.ts.
 
-import { N, groupMul, groupPow, ops, powmodSmall } from './group';
+import { N, dropSign, groupMul, groupPow, ops, powmodSmall } from './group';
 import type { GroupElement, Proof, Steps, VerifyResult } from './types';
 
 const enc = new TextEncoder();
@@ -95,8 +97,24 @@ export async function proveWithCost(x: GroupElement, y: GroupElement, t: Steps):
   const exp2T = 1n << BigInt(t);     // T-bit BigInt — toy-scale only; asSteps() bounds T
   const q = exp2T / l;               // ⌊2^T / ℓ⌋
   const before = ops();
-  const pi = groupPow(x, q);
+  const pi = dropSign(groupPow(x, q));
   return { proof: { l, pi }, operations: ops() - before };
+}
+
+/**
+ * The attack that the sign rule stops: claim N − y and make a proof for it. No factor of N is
+ * needed. With ℓ' = H(N, x, N − y, T), which is odd, (N − x^q')^ℓ' · x^r' ≡ −x^(2^T) (mod N).
+ * `identityHolds` is computed, so the page can show that the plain identity does pass.
+ */
+export async function negatedClaim(x: GroupElement, y: GroupElement, t: Steps): Promise<{ y: GroupElement; proof: Proof; identityHolds: boolean }> {
+  const claimed = (N - y) as GroupElement;
+  const l = await hashToPrime(x, claimed, t);
+  const raw = powmodSmall(x, (1n << BigInt(t)) / l, N);
+  // x^(2^T) is y or N − y; exactly one choice of sign for π makes the identity give the claim.
+  const passes = (pi: bigint): boolean =>
+    (powmodSmall(pi, l, N) * powmodSmall(x, powmodSmall(2n, BigInt(t), l), N)) % N === claimed;
+  const pi = passes(raw) ? raw : N - raw;
+  return { y: claimed, proof: { l, pi: pi as GroupElement }, identityHolds: passes(pi) };
 }
 
 /**
@@ -114,10 +132,14 @@ export async function verify(x: GroupElement, y: GroupElement, t: Steps, proof: 
   if (proof.pi <= 0n || proof.pi >= N) {
     return { ok: false, reason: 'bad-input', verifierOps: 0 };
   }
+  // v and N − v are one element here, and only the smaller one is a valid way to write it.
+  if (x !== dropSign(x) || y !== dropSign(y) || proof.pi !== dropSign(proof.pi)) {
+    return { ok: false, reason: 'wrong-sign', verifierOps: 0 };
+  }
   const l = await hashToPrime(x, y, t);          // re-derive challenge from the claimed values
   const r = powmodSmall(2n, BigInt(t), l);       // cheap mod-ℓ pre-step (uncounted)
   const before = ops();
-  const lhs = groupMul(groupPow(proof.pi, l), groupPow(x as GroupElement, r));
+  const lhs = dropSign(groupMul(groupPow(proof.pi, l), groupPow(x as GroupElement, r)));
   const verifierOps = ops() - before;
   if (lhs !== yReduced) {
     return { ok: false, reason: 'identity-failed', verifierOps };

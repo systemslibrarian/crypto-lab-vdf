@@ -12,7 +12,7 @@ export interface Proof {
    * never smuggle in a challenge the transcript did not produce.
    */
   readonly l: bigint;
-  /** π = x^⌊2^T / ℓ⌋ mod N */
+  /** π = x^⌊2^T / ℓ⌋ mod N, written as the smaller of π and N − π */
   readonly pi: GroupElement;
 }
 
@@ -20,7 +20,7 @@ export interface Proof {
 export interface VerifyResult {
   readonly ok: boolean;
   /** which check failed, for fail-closed messaging */
-  readonly reason: 'verified' | 'identity-failed' | 'out-of-range' | 'bad-input' | 'challenge-mismatch';
+  readonly reason: 'verified' | 'identity-failed' | 'out-of-range' | 'bad-input' | 'wrong-sign' | 'challenge-mismatch';
   /** mod-N group multiplications the verifier performed (≈ constant in T) */
   readonly verifierOps: number;
 }
